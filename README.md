@@ -14,7 +14,8 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.sample .env   # Add your Gemini API key to API_KEY
 python main.py        # Scrape + delta sync (logs added/updated/skipped, files & chunks)
-python ask.py "How do I add a YouTube video?"
+python ask.py -v "How do I add a YouTube video?"
+uvicorn web.app:app --port 8000  # Optional: interactive OptiBot Mini-Clone Web UI (http://localhost:8000)
 ```
 
 ## Run with Docker
