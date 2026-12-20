@@ -22,7 +22,7 @@
 </tr>
 </table>
 
-**[Live Demo](https://zenbot-mu-six.vercel.app/) · [Daily Job Logs](https://github.com/phanngochoa2004/Zenbot/actions/runs/50581291121) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Docker](#docker) · [Sanity Check](#sanity-check)**
+**[Live Demo](https://zenbot-mu-six.vercel.app/) · [Daily Job Logs](https://github.com/phanngochoa2004/Zenbot/actions/runs/50581291121) · [Architecture](docs/ARCHITECTURE.md) · [Quick Start](#quick-start) · [Docker](#docker) · [Sanity Check](#sanity-check)**
 
 </div>
 
