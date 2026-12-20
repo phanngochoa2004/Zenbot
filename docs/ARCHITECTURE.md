@@ -45,4 +45,23 @@ flowchart LR
 - **Web UI (`web/app.py`)**: Lightweight FastAPI app deployed on Vercel:
   - `GET /` — Clean OptiBot-style chat interface.
   - `GET /api/health` — Store connection and indexed document count.
-  - `POST /api/chat` — Multi-turn RAG chat returning `{ answer, citations, chunks, usage, latency_ms }`.
+  - `GET /api/docs` — Lists all indexed documents (`article_id`, `content_hash`, `updated_at`) from the Gemini File Search Store.
+  - `POST /api/chat` — Multi-turn RAG chat returning `{ answer, citations, chunks, usage, latency_ms }` with automatic retry & model fallback on transient `503`/`429` spikes.
+
+---
+
+## Testing & Verification
+
+### Automated Unit Tests (`pytest -v` — 9/9 Passing)
+All tests run offline using mocked Gemini clients (zero API quota consumed) and are executed automatically inside the Docker image during every GitHub Actions run:
+
+| Test File | Tests | What is verified |
+| :--- | :---: | :--- |
+| **`tests/test_scraper.py`** | 3 | Strips `<nav>`, ads, `<script>`, `<style>`, `<footer>`, vote widgets; preserves ATX headings, fenced code blocks, and relative links; derives canonical slugs; ensures `Article URL:` header & deterministic SHA-256 hash. |
+| **`tests/test_delta_sync.py`** | 2 | Sliding-window chunk count calculation (`400 / 50` tokens, invalid overlap guard); stateless delta classification (`added`, `updated` with `force=True` delete before re-upload, `skipped`). |
+| **`tests/test_web.py`** | 4 | Serves HTML UI (`GET /`), store health check (`GET /api/health`), Gemini document inspector (`GET /api/docs`), and RAG chat response + citations (`POST /api/chat`). |
+
+### Live End-to-End Checks
+- **Docker Single-Run:** `docker run --rm -e API_KEY=*** zenbot main.py` verified scraping 40 articles, matching all 40 remote hashes (`added=0, updated=0, skipped=40`), and exiting with code `0`.
+- **Daily CI Workflow:** Verified on GitHub Actions (`Build Docker image` → `9/9 pytest` → `Delta Sync container` → `daily-sync-log` artifact).
+- **Sanity & Guardrail Checks:** Verified live on Vercel (`https://zenbot-mu-six.vercel.app/`) for *"How do I add a YouTube video?"* (≤ 5 bullets + clickable `Article URL:`), multilingual support (English & Vietnamese), and strict out-of-scope refusal.

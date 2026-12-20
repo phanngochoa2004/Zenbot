@@ -30,9 +30,9 @@
 
 ## Architecture
 
-```text
-Zendesk API ──▶ Clean Markdown + SHA-256 ──▶ Stateless Delta Sync ──▶ Gemini File Search Store ──▶ Assistant / Web UI
-```
+<div align="center">
+  <img src="assets/architecture.jpg" alt="ZenBot System Architecture" width="760">
+</div>
 
 | Stage | Module | What it does |
 | :--- | :--- | :--- |
