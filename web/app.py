@@ -128,6 +128,30 @@ class _BotService:
             "system_prompt": SYSTEM_PROMPT,
         }
 
+    def list_docs(self) -> dict[str, Any]:
+        settings, client, store_name = self._ensure_ready()
+        syncer = GeminiVectorStoreSync(
+            client=client,
+            store_display_name=settings.vector_store_name,
+        )
+        remote_docs = syncer.list_remote_documents(store_name)
+        items = [
+            {
+                "article_id": d.article_id,
+                "display_name": d.display_name,
+                "content_hash": d.content_hash,
+                "updated_at": d.updated_at,
+                "document_name": d.name,
+            }
+            for d in sorted(remote_docs.values(), key=lambda x: x.updated_at, reverse=True)
+        ]
+        return {
+            "store_name": store_name,
+            "store_display_name": settings.vector_store_name,
+            "total_documents": len(items),
+            "documents": items,
+        }
+
     def chat(self, req: ChatRequest) -> ChatResponse:
         settings, client, store_name = self._ensure_ready()
 
@@ -227,6 +251,14 @@ def serve_index() -> HTMLResponse:
 def get_health() -> dict[str, Any]:
     try:
         return bot_service.health()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/docs")
+def get_docs() -> dict[str, Any]:
+    try:
+        return bot_service.list_docs()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

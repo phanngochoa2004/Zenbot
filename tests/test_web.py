@@ -59,3 +59,29 @@ def test_chat_endpoint_returns_answer_and_chunks(monkeypatch):
     assert "YouTube" in payload["answer"]
     assert len(payload["citations"]) == 1
     assert payload["chunks"][0]["title"] == "360051014713-how-to-use-youtube-with-optisigns"
+
+
+def test_docs_endpoint_lists_indexed_documents(monkeypatch):
+    monkeypatch.setattr(
+        bot_service,
+        "list_docs",
+        lambda: {
+            "store_name": "fileSearchStores/demo",
+            "store_display_name": "kb-support-store",
+            "total_documents": 1,
+            "documents": [
+                {
+                    "article_id": "360051014713",
+                    "display_name": "360051014713-how-to-use-youtube-with-optisigns",
+                    "content_hash": "abc123",
+                    "updated_at": "2026-11-25T18:07:32Z",
+                    "document_name": "fileSearchStores/demo/documents/doc-1",
+                }
+            ],
+        },
+    )
+    client = TestClient(app)
+    resp = client.get("/api/docs")
+    assert resp.status_code == 200
+    assert resp.json()["total_documents"] == 1
+    assert resp.json()["documents"][0]["article_id"] == "360051014713"
