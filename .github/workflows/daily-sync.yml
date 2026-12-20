@@ -16,6 +16,13 @@ jobs:
       - name: Build Docker image
         run: docker build -t kb-sync-bot .
 
+      - name: Run unit tests (pytest)
+        run: |
+          docker run --rm --entrypoint pytest \
+            -v "${{ github.workspace }}/tests:/app/tests:ro" \
+            -v "${{ github.workspace }}/web:/app/web:ro" \
+            kb-sync-bot -v
+
       - name: Run daily delta sync container
         env:
           API_KEY: ${{ secrets.API_KEY }}
