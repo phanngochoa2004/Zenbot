@@ -8,15 +8,15 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
 from src.config import SYSTEM_PROMPT, Settings
 from src.vector_store import GeminiVectorStoreSync
+from web.ui_html import INDEX_HTML
 
-STATIC_DIR = Path(__file__).parent / "static"
 URL_PATTERN = re.compile(r"https?://[^\s\)\]>\"']+")
 
 
@@ -176,9 +176,9 @@ bot_service = _BotService()
 app = FastAPI(title="OptiBot Mini-Clone", version="1.0.0")
 
 
-@app.get("/")
-def serve_index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+@app.get("/", response_class=HTMLResponse)
+def serve_index() -> HTMLResponse:
+    return HTMLResponse(content=INDEX_HTML)
 
 
 @app.get("/api/health")

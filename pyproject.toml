@@ -1,2 +1,16 @@
+[project]
+name = "kb-sync-bot"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.16.0",
+    "requests>=2.32.0",
+    "beautifulsoup4>=4.12.3",
+    "markdownify>=0.14.1",
+    "python-dotenv>=1.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+]
+
 [tool.vercel]
 entrypoint = "web.app:app"
