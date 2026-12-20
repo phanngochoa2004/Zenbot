@@ -1,0 +1,13 @@
+services:
+  - type: cron
+    name: kb-sync-daily-job
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    schedule: "0 2 * * *"
+    envVars:
+      - key: API_KEY
+        sync: false
+      - key: VECTOR_STORE_NAME
+        value: kb-support-store
+      - key: MAX_ARTICLES
+        value: "40"
