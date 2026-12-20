@@ -1,6 +1,6 @@
 # kb-sync-bot
 
-Automated Help Center scraper, Markdown normalizer, and stateless daily delta uploader to a **Google Gemini File Search Store** (vector store) via API.
+Automated Help Center scraper, Markdown normalizer, and stateless daily delta uploader to a **Google Gemini File Search Store** (vector store) via API, plus a lightweight OptiBot Web UI.
 
 ## Architecture & Chunking Strategy
 1. **Scrape & Normalize (`src/scraper.py`):** Pulls ≥ 30 published articles (default `40`) via the Zendesk Help Center API, strips nav/ads/scripts with `BeautifulSoup4`, converts HTML to clean ATX Markdown with `markdownify` (preserving headings, fenced code blocks, and relative links), prepends an explicit `Article URL:` header for accurate citations, and computes a deterministic SHA-256 `content_hash`.
@@ -15,7 +15,7 @@ pip install -r requirements.txt
 cp .env.sample .env   # Add your Gemini API key to API_KEY
 python main.py        # Scrape + delta sync (logs added/updated/skipped, files & chunks)
 python ask.py -v "How do I add a YouTube video?"
-uvicorn web.app:app --port 8000  # Optional: interactive OptiBot Mini-Clone Web UI (http://localhost:8000)
+uvicorn web.app:app --port 8000  # Interactive Web UI at http://localhost:8000
 ```
 
 ## Run with Docker
@@ -30,9 +30,10 @@ Runs once and exits with code `0`.
 pytest -v
 ```
 
-## Daily Job Logs
-- Deployed as a daily Docker Cron Job (`0 2 * * *`, see `render.yaml`).
-- **Job Logs / Last Run Artifact:** _[Add Render/Railway job logs URL after deployment]_
+## Daily Job Logs & Live Demo
+- **Daily Docker Cron Job:** Scheduled daily at `02:00 UTC` via GitHub Actions (`.github/workflows/daily-sync.yml`, also includes `render.yaml`).
+  - **Public Job Logs / Last Run Artifact:** _[Add GitHub Actions run URL after first trigger]_
+- **Live OptiBot Web UI (Extra Credit — Vercel):** _[Add Vercel URL after deployment]_
 
 ## Sanity Check Screenshot
 Question: **"How do I add a YouTube video?"**
