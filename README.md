@@ -9,7 +9,7 @@
 <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.13">
 <img src="https://img.shields.io/badge/Gemini-File_Search_API-4285F4?style=flat-square&logo=google&logoColor=white" alt="Gemini File Search">
 <img src="https://img.shields.io/badge/Docker-exit_0-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
-<img src="https://img.shields.io/badge/pytest-8%2F8_passed-16a34a?style=flat-square" alt="Tests">
+<img src="https://img.shields.io/badge/pytest-9%2F9_passed-16a34a?style=flat-square" alt="Tests">
 
 <br><br>
 
@@ -54,7 +54,7 @@ cp .env.sample .env                                # Set API_KEY=<your_gemini_ap
 python main.py                                     # Scrape + delta upload (logs counts & chunks)
 python ask.py -v "How do I add a YouTube video?"   # CLI sanity check with grounding chunks
 uvicorn web.app:app --port 8000                    # Local Web UI at http://localhost:8000
-pytest -v                                          # Automated unit tests (8/8 passing)
+pytest -v                                          # Automated unit tests (9/9 passing)
 ```
 
 ## Docker
