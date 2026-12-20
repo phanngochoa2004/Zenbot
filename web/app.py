@@ -51,6 +51,46 @@ class ChatResponse(BaseModel):
     store_name: str
 
 
+FALLBACK_MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    msg = str(exc).upper()
+    return any(code in msg for code in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "OVERLOADED"))
+
+
+def _generate_with_retry(
+    client: Any,
+    primary_model: str,
+    contents: Any,
+    config: types.GenerateContentConfig,
+) -> tuple[Any, str]:
+    """Call Gemini with short retry + fallback models on temporary 503/429 spikes."""
+    candidate_models: list[str] = [primary_model]
+    for m in FALLBACK_MODELS:
+        if m not in candidate_models:
+            candidate_models.append(m)
+
+    last_exc: Exception | None = None
+    for model_name in candidate_models:
+        for attempt in range(2):
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+                return resp, model_name
+            except Exception as exc:
+                last_exc = exc
+                if not _is_transient_error(exc):
+                    raise
+                if attempt == 0:
+                    time.sleep(1.5)
+    assert last_exc is not None
+    raise last_exc
+
+
 class _BotService:
     """Lazy-initialized wrapper around Gemini client and File Search Store."""
 
@@ -107,20 +147,22 @@ class _BotService:
         )
 
         started = time.perf_counter()
-        response = client.models.generate_content(
-            model=settings.gemini_model,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.2,
-                tools=[
-                    types.Tool(
-                        file_search=types.FileSearch(
-                            file_search_store_names=[store_name]
-                        )
+        gen_config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            temperature=0.2,
+            tools=[
+                types.Tool(
+                    file_search=types.FileSearch(
+                        file_search_store_names=[store_name]
                     )
-                ],
-            ),
+                )
+            ],
+        )
+        response, used_model = _generate_with_retry(
+            client=client,
+            primary_model=settings.gemini_model,
+            contents=contents,
+            config=gen_config,
         )
         latency_ms = int((time.perf_counter() - started) * 1000)
 
@@ -141,7 +183,7 @@ class _BotService:
             chunks=chunks,
             usage=usage,
             latency_ms=latency_ms,
-            model=settings.gemini_model,
+            model=used_model,
             store_name=store_name,
         )
 
